@@ -36,7 +36,7 @@ jobs:
 
       - name: Gateway unit tests
         run: |
-          docker run --rm -v "$PWD/server:/app" -w /app node:24-alpine@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8 \
+          docker run --rm -v "$PWD/server:/app" -w /app node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 \
             sh -c 'npm ci --ignore-scripts --no-audit --no-fund >/dev/null && npx mocha test/utils/gateway-identity.test.js test/utils/gateway-board-groups.test.js test/utils/notification-email.test.js test/hooks/current-user-gateway.test.js'
 
       - name: Build image

@@ -43,7 +43,7 @@ services:
     ports: ["127.0.0.1:${E2E_MAIL_PORT:-18025}:8025"]
   members:
     # Stand-in for the gateway members endpoint (members.cjs).
-    image: node:24-alpine@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8
+    image: node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54
     command: ["node", "/e2e/members.cjs"]
     volumes: ["./:/e2e:ro", "${MEMBERS_DIR:-./members-data}:/data:ro"]
     environment:
