@@ -10,13 +10,21 @@ within one organisation.
 ## How sign-in works
 
 The reverse proxy authenticates every request before it reaches PLANKA and
-adds three headers: `Remote-Email`, `Remote-Groups`, and `X-Gateway-Secret`,
-a value that only the proxy and PLANKA know. PLANKA ignores the identity
-headers on any request without the right secret.
+adds its headers: `Remote-Email`, `Remote-Roles` (the person's roles in
+PLANKA, when the gateway guards PLANKA with app roles), `Remote-Groups`, and
+`X-Gateway-Secret`, a value that only the proxy and PLANKA know. PLANKA
+ignores the identity headers on any request without the right secret.
+
+PLANKA can take a person's role in one of two ways. In the roles model,
+which the servers use, `TRUST_REMOTE_ROLES=true` lets the gateway's
+`Remote-Roles` decide the role, and the gateway's role guard decides who may
+reach PLANKA at all. In the group model, the alternative, PLANKA picks the
+role from the person's `Remote-Groups` through the `GATEWAY_*_GROUPS`
+settings, and a person in none of those groups cannot use PLANKA.
 
 1. The browser loads PLANKA. The login page asks the server for a session at
    `POST /api/access-tokens/exchange-with-gateway` instead of showing a form.
-2. PLANKA reads the email and groups, picks the role from the groups, and
+2. PLANKA reads the email, picks the role from the roles or the groups, and
    finds the account by email. A new person gets an account on the spot. An
    account that an administrator has deactivated is refused.
 3. The usual login steps then run (terms acceptance, and PLANKA's own TOTP if
@@ -24,10 +32,11 @@ headers on any request without the right secret.
 4. On every later request PLANKA checks that the gateway still vouches for the
    same email. If it does not, the session is treated as signed out and the
    login page signs in afresh. The same check applies the role that the
-   person's current groups imply, so a promotion or demotion in the gateway
-   takes effect on the next request. A person who has left every PLANKA group
-   is treated as signed out. PLANKA writes to the database only when the role
-   has changed.
+   person's current roles or groups imply, so a promotion or demotion in the
+   gateway takes effect on the next request. In the roles model, a person
+   whose PLANKA roles the gateway removes is refused by the gateway's guard.
+   In the group model, a person who has left every PLANKA group is treated as
+   signed out. PLANKA writes to the database only when the role has changed.
 5. Live updates and most of the client's requests travel over one websocket,
    which the gateway checks only when it connects. PLANKA trusts only the
    headers from that connection, never headers that the client adds to a
@@ -40,9 +49,9 @@ headers on any request without the right secret.
    stored token instead, for example one issued by an earlier PLANKA version,
    the client drops the token and the login page signs in afresh.
 
-The role is set by group membership at sign-in and on every later request, so
-it cannot be changed in PLANKA's user screen. People who belong to none of the
-configured groups cannot use PLANKA. Project and board permissions are managed in PLANKA as usual.
+The role is set by the gateway at sign-in and on every later request, so it
+cannot be changed in PLANKA's user screen. Project and board permissions are
+managed in PLANKA as usual.
 
 ## Settings
 
@@ -50,29 +59,40 @@ configured groups cannot use PLANKA. Project and board permissions are managed i
 |---|---|
 | `GATEWAY_AUTH` | `true` turns gateway sign-in on and password sign-in off. |
 | `GATEWAY_AUTH_SECRET` | The shared secret the proxy sends as `X-Gateway-Secret`. At least 32 characters. |
-| `GATEWAY_ADMIN_GROUPS` | Gateway groups whose members become Admin. |
-| `GATEWAY_PROJECT_OWNER_GROUPS` | Gateway groups whose members become Project Owner. |
-| `GATEWAY_BOARD_USER_GROUPS` | Gateway groups whose members become Board User. |
-| `TRUST_REMOTE_ROLES` | `true` lets the gateway's `Remote-Roles` header decide the role (see below). Off by default. |
+| `TRUST_REMOTE_ROLES` | `true` lets the gateway's `Remote-Roles` header decide the role (the roles model, see below). Off by default. |
+| `GATEWAY_ADMIN_GROUPS` | In the group model, gateway groups whose members become Admin. |
+| `GATEWAY_PROJECT_OWNER_GROUPS` | In the group model, gateway groups whose members become Project Owner. |
+| `GATEWAY_BOARD_USER_GROUPS` | In the group model, gateway groups whose members become Board User. |
 | `GATEWAY_LOGOUT_URL` | Where the browser goes after signing out of PLANKA. |
 | `GATEWAY_BOARDS_FILE` | The server's Caddy snippet for PLANKA, whose members markers link boards to gateway groups (see below). Optional. |
 | `GATEWAY_MEMBERS_URL` | The gateway members endpoint. `http://auth-members:8081` by default. |
 | `GATEWAY_MEMBERS_TOKEN` | PLANKA's token for the members endpoint. At least 32 characters. |
 | `GATEWAY_BOARD_SYNC_INTERVAL` | Seconds between runs of the board sync. 300 by default, at least 5. |
 
-Group lists are separated by commas or spaces. A person in several groups gets
-the highest role. PLANKA refuses to start when `GATEWAY_AUTH=true` and the
-secret is short, or when no group is configured and `TRUST_REMOTE_ROLES` is off.
+PLANKA refuses to start when `GATEWAY_AUTH=true` and the secret is short, or
+when no group is configured and `TRUST_REMOTE_ROLES` is off.
 
-When the gateway guards PLANKA with app roles, it sends the person's roles in
-PLANKA as `Remote-Roles`. With `TRUST_REMOTE_ROLES=true` and that header
-present, the roles alone decide: `admin` makes an Admin, `owner` a Project
-Owner, and any other role, or none, a Board User. The group settings then play
-no part for that person. Without the header, or with the setting off, the
-groups decide as before and a `Remote-Roles` header is ignored. Turn the
-setting on only in the same server change that makes the proxy strip a
-client-sent `Remote-Roles` on every route; behind an older proxy, anyone
+### The roles model
+
+The servers guard PLANKA with app roles: the proxy's
+`auth_gate_role "planka" "user"` lets through anyone who holds a role in
+PLANKA on the gateway, and the gateway sends that person's PLANKA roles as
+`Remote-Roles`. With `TRUST_REMOTE_ROLES=true` and that header present, the
+roles alone decide: `admin` makes an Admin, `owner` a Project Owner, and any
+other role, or none, a Board User. The group settings then play no part for
+that person, and none needs to be set. Who holds each role is set on the
+gateway's administration pages.
+
+Turn the setting on only in the same server change that makes the proxy strip
+a client-sent `Remote-Roles` on every route; behind an older proxy, anyone
 signed in could otherwise name themselves an Admin.
+
+### The group model
+
+With `TRUST_REMOTE_ROLES` off, or when the gateway sends no `Remote-Roles`,
+the groups decide and a `Remote-Roles` header is ignored. Group lists are
+separated by commas or spaces, and a person in several groups gets the
+highest role. A person in none of the configured groups cannot use PLANKA.
 
 The proxy must strip any client-supplied `Remote-*` and `X-Gateway-Secret`
 headers before it adds its own, and PLANKA must not be reachable except
@@ -103,9 +123,10 @@ default), and a few seconds after the gateway creates an account. At each run:
   from the address (`tom.darling2@…` becomes "Tom Darling"), so that they can
   be put on cards before they first sign in. The account starts as a Board
   User with no password; at first sign-in the person is matched by email and
-  their groups set the role. To sign in at all, the group must also admit
-  them to PLANKA, for example by being included in `planka-users` on the
-  gateway's Groups page.
+  the gateway sets the role. To sign in at all, the person must also be
+  admitted to PLANKA: in the roles model by holding a PLANKA role on the
+  gateway, and in the group model by belonging to a configured group, for
+  example `planka-users`.
 - PLANKA only ever uses a project and board it created itself. For a new
   marker it creates the project (shared) and the board, and records both in
   `gateway_board_link`; from then on it uses that board whatever it is
@@ -152,8 +173,8 @@ places are ever changed or removed:
   projects and accounts are never deleted.
 - Accounts are created for every member of a linked group, whether or not the
   gateway admits them to PLANKA yet. This is deliberate: people can be put on
-  cards before they first sign in. They can sign in once the group is
-  admitted, for example by being included in `planka-users`.
+  cards before they first sign in. They can sign in once the gateway admits
+  them to PLANKA, by a PLANKA role or by a configured group.
 - Rolling back the migration removes the record of group places and links, so
   after re-applying it every existing place counts as added by hand.
 - A members marker whose text after `--` is not a board line is ignored, with
@@ -201,6 +222,15 @@ All new files carry a header saying that they are a local modification.
 - Changed: upstream migration `20260807120000_remove_single_sign_on_support`
   no longer deactivates accounts that used single sign-on. Those accounts keep
   signing in, matched by email.
+- New: an Australian English translation, shown as "English (Australia)",
+  with Australian date and time formats (`client/src/locales/en-AU/*`,
+  registered in `client/src/locales/index.js`, and
+  `server/config/locales/en-AU.json`). The server accepts `en-AU` as a
+  language through its entries in `server/config/i18n.js`, the `User` model
+  and the user and terms controllers, so custom terms can be served as
+  `en-AU.md`.
+- Changed: the `Dockerfile` pins its Node base images by digest, and
+  Renovate (`renovate.json`) keeps the digests current.
 
 ## Other changes
 
