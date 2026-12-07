@@ -149,7 +149,7 @@ pending=$(grep -o '"pendingToken":"[^"]*"' /tmp/e2e_body | cut -d'"' -f4)
 if [ -n "$pending" ]; then code -X POST $P/api/access-tokens/accept-terms -H 'content-type: application/json' -d "{\"pendingToken\":\"$pending\",\"signature\":\"$sig\"}" >/dev/null; fi
 pattok=$(grep -o '"item":"[^"]*"' /tmp/e2e_body | cut -d'"' -f4)
 pat() { curl -s -X "$1" "$P/api$2" -H "authorization: Bearer $pattok" -H "x-gateway-secret: $S" -H 'remote-email: pat.owner@example.org' -H 'remote-groups: planka-owners' -H 'content-type: application/json' ${3:+-d "$3"}; }
-trapproject=$(pat POST /projects '{"type":"shared","name":"RCH Trap"}' | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)
+trapproject=$(pat POST /projects '{"type":"shared","name":"Example Trap"}' | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)
 pat POST /projects/$trapproject/boards '{"name":"Trap","position":65536}' >/dev/null
 adminid=$(sql "select id from user_account where email='admin@example.org'")
 pat POST /projects/$trapproject/project-managers "{\"userId\":\"$adminid\"}" >/dev/null
@@ -166,7 +166,7 @@ planka.example.org {
 	# scaffold-members: cons, regs -- board "Everyone" in "Everyone" as commenter
 	# scaffold-members: regs -- board "Board" in "Shared check" as editor
 	# scaffold-members: regs -- board "Plans" in "Editor check" as editor
-	# scaffold-members: regs -- board "Trap" in "RCH Trap" as editor
+	# scaffold-members: regs -- board "Trap" in "Example Trap" as editor
 	# scaffold-members: later -- board "Later" in "Later" as viewer
 	# scaffold-members: other -- read for something else
 }
@@ -197,7 +197,7 @@ admin /boards/$existing/board-memberships "{\"userId\":\"$kimid\",\"role\":\"vie
 members cons '["ana.ruiz@example.org", "kim.ng@example.org"]'; sleep 12
 check "place added by hand left alone after its holder joins a linked group" "$(place $existing kim.ng@example.org)" "viewer|false|0"
 check "marker for another purpose ignored" "$(docker compose logs planka 2>&1 | grep -c 'not a board line was ignored')" "1"
-check "an existing project of a marker's name is never taken over, even an administrator's" "$(sql "select count(*) from gateway_board_link where project_name in ('Shared check', 'Editor check', 'RCH Trap')")|$(sql "select count(*) from gateway_board_grant g join board b on b.id=g.board_id join project p on p.id=b.project_id where p.name in ('Shared check', 'Editor check', 'RCH Trap')")|$(docker compose logs planka 2>&1 | grep -c 'already exists that the sync did not create' | awk '{print ($1>=3)}')" "0|0|1"
+check "an existing project of a marker's name is never taken over, even an administrator's" "$(sql "select count(*) from gateway_board_link where project_name in ('Shared check', 'Editor check', 'Example Trap')")|$(sql "select count(*) from gateway_board_grant g join board b on b.id=g.board_id join project p on p.id=b.project_id where p.name in ('Shared check', 'Editor check', 'Example Trap')")|$(docker compose logs planka 2>&1 | grep -c 'already exists that the sync did not create' | awk '{print ($1>=3)}')" "0|0|1"
 check "the sync records the project and board it created" "$(sql "select count(*) from gateway_board_link where board_id='$existing' and project_id=(select project_id from board where id='$existing')")" "1"
 
 # Renaming a linked board does no harm: the sync keeps using the recorded board.
