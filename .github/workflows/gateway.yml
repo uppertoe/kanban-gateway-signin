@@ -41,7 +41,7 @@ jobs:
 
       - name: Build image
         # The OCI labels let deployments trace the image to its commit
-        # (rch-server-image's check-image-provenance.sh reads them).
+        # (a server repository's check-image-provenance.sh reads them).
         run: |
           docker build -t kanban-gateway-signin:ci \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \

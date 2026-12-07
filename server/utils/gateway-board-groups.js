@@ -8,7 +8,7 @@
 // a members marker in the server's Caddy snippet for PLANKA, which the
 // container reads from GATEWAY_BOARDS_FILE:
 //
-//   # scaffold-members: rch-registrars -- board "Registrars" in "Teaching" as editor
+//   # scaffold-members: registrars -- board "Registrars" in "Teaching" as editor
 //
 // The scaffold reads the same line to let PLANKA read that group from the
 // gateway. The gateway-board-sync hook then reads each linked group's members

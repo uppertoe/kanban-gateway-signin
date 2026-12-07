@@ -13,8 +13,8 @@ settings call these lists groups. Each linked board is written once, as a
 line in the server's Caddy snippet for PLANKA:
 
 ```
-# scaffold-members: rch-registrars -- board "RCH Registrars" in "RCH Registrars" as editor
-# scaffold-members: rch-registrars, rch-fellows, rch-consultants -- board "Anaesthesia" in "Anaesthesia" as editor
+# scaffold-members: registrars -- board "Registrars" in "Registrars" as editor
+# scaffold-members: registrars, fellows, consultants -- board "Anaesthesia" in "Anaesthesia" as editor
 ```
 
 Each line names the lists, the board, the project that holds the board, and

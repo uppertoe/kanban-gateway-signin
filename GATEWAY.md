@@ -104,8 +104,8 @@ A board can take its members from a gateway group. Each linked board is
 written once, as a members marker in the server's Caddy snippet for PLANKA:
 
 ```
-# scaffold-members: rch-registrars -- board "Registrars" in "Teaching" as editor
-# scaffold-members: rch-consultants, rch-fellows -- board "Registrars" in "Teaching" as commenter
+# scaffold-members: registrars -- board "Registrars" in "Teaching" as editor
+# scaffold-members: consultants, fellows -- board "Registrars" in "Teaching" as commenter
 ```
 
 The scaffold reads the same line to give PLANKA its private network to the

@@ -13,8 +13,8 @@ describe('gateway board groups', () => {
   describe('parseBoardMarkers', () => {
     const snippet = [
       'planka.example.org {',
-      '\t# scaffold-members: rch-registrars -- board "Registrars" in "Teaching" as editor',
-      '\t# scaffold-members: rch-consultants, rch-fellows -- board "Registrars" in "Teaching" as commenter',
+      '\t# scaffold-members: registrars -- board "Registrars" in "Teaching" as editor',
+      '\t# scaffold-members: consultants, fellows -- board "Registrars" in "Teaching" as commenter',
       '  #scaffold-members: team -- board "Q/A: 2026 -- plans" in "Ops / Admin" as viewer',
       '\t# scaffold-members: other -- read for a weekly email',
       '\t# an ordinary comment',
@@ -27,9 +27,9 @@ describe('gateway board groups', () => {
       expect(
         links.map((link) => [link.group, link.projectName, link.boardName, link.level]),
       ).to.deep.equal([
-        ['rch-registrars', 'Teaching', 'Registrars', 'editor'],
-        ['rch-consultants', 'Teaching', 'Registrars', 'commenter'],
-        ['rch-fellows', 'Teaching', 'Registrars', 'commenter'],
+        ['registrars', 'Teaching', 'Registrars', 'editor'],
+        ['consultants', 'Teaching', 'Registrars', 'commenter'],
+        ['fellows', 'Teaching', 'Registrars', 'commenter'],
         ['team', 'Ops / Admin', 'Q/A: 2026 -- plans', 'viewer'],
       ]);
       expect(links[1]).to.include({ role: 'viewer', canComment: true });
