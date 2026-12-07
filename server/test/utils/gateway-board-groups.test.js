@@ -13,7 +13,7 @@ describe('gateway board groups', () => {
   describe('parseBoardMarkers', () => {
     const snippet = [
       'planka.example.org {',
-      '\t# scaffold-members: registrars -- board "Registrars" in "Teaching" as editor',
+      '\t# scaffold-members: night-registrars -- board "Registrars" in "Teaching" as editor',
       '\t# scaffold-members: consultants, fellows -- board "Registrars" in "Teaching" as commenter',
       '  #scaffold-members: team -- board "Q/A: 2026 -- plans" in "Ops / Admin" as viewer',
       '\t# scaffold-members: other -- read for a weekly email',
@@ -27,7 +27,7 @@ describe('gateway board groups', () => {
       expect(
         links.map((link) => [link.group, link.projectName, link.boardName, link.level]),
       ).to.deep.equal([
-        ['registrars', 'Teaching', 'Registrars', 'editor'],
+        ['night-registrars', 'Teaching', 'Registrars', 'editor'],
         ['consultants', 'Teaching', 'Registrars', 'commenter'],
         ['fellows', 'Teaching', 'Registrars', 'commenter'],
         ['team', 'Ops / Admin', 'Q/A: 2026 -- plans', 'viewer'],
