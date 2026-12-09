@@ -8,7 +8,8 @@ weight: 9
 lastmod: 2026-12-05
 ---
 
-The department's project boards run PLANKA, a board app of the
+The modified build is a shared service of Backbar, and any Backbar instance
+may run it. The department's project boards run PLANKA, a board app of the
 kind used to track work on cards. The server does not run PLANKA exactly as
 published. It runs a modified build, kept in the repository
 `kanban-gateway-signin`, which signs people in from

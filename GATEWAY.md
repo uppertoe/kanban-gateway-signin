@@ -1,5 +1,9 @@
 # Gateway sign-in (modified version of PLANKA)
 
+This fork is a shared service of Backbar, a platform that lets small organisations run small, secure and inexpensive apps built largely with AI help. Any
+Backbar instance may run it, and it holds no instance's content.
+[How it fits together](https://github.com/uppertoe/vps-base-template/blob/main/design-docs/how-it-fits-together.md) describes the whole platform.
+
 **This is a modified version of PLANKA.** It is not made or supported by PLANKA
 Software GmbH. The modification lets PLANKA sign people in from the identity
 headers of an authenticating reverse proxy (the "gateway"), and switches off
