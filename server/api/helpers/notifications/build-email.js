@@ -11,6 +11,10 @@ const { buildNotificationEmail } = require('../../../utils/notification-email');
 
 module.exports = {
   inputs: {
+    project: {
+      type: 'ref',
+      required: true,
+    },
     board: {
       type: 'ref',
       required: true,
@@ -38,7 +42,7 @@ module.exports = {
   },
 
   async fn(inputs) {
-    const { board, card, notification, actorUser, notifiableUser, t } = inputs;
+    const { project, board, card, notification, actorUser, notifiableUser, t } = inputs;
 
     let fromListName = '';
     let toListName = '';
@@ -54,6 +58,7 @@ module.exports = {
       data: notification.data,
       card,
       board,
+      project,
       actorUser,
       isCardSubscriber,
       fromListName,

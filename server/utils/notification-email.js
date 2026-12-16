@@ -167,10 +167,21 @@ const buildFooter = (reason, brandName, board) => {
   }
 };
 
-const renderHtml = ({ branding, lead, quote, cardUrl, footer }) => {
+// The project is named on a line of its own above the opening sentence,
+// because boards in different projects often share a name.
+const projectLine = (project) => {
+  const name = ((project && project.name) || '').trim();
+  return name ? `Project: ${name}` : null;
+};
+
+const renderHtml = ({ branding, projectText, lead, quote, cardUrl, footer }) => {
   const header = branding.logoUrl
     ? `<img src="${escapeHtml(branding.logoUrl)}" alt="${escapeHtml(branding.name)}" height="32" style="display: block; height: 32px; width: auto; border: 0;">`
     : `<span style="font-size: 18px; font-weight: 700; color: ${branding.accentColor};">${escapeHtml(branding.name)}</span>`;
+
+  const projectHtml = projectText
+    ? `<tr><td style="padding: 0 32px 4px; font-size: 13px; color: #6b778c;">${escapeHtml(projectText)}</td></tr>`
+    : '';
 
   const quoteHtml = quote
     ? `<tr><td style="padding: 0 32px 20px;"><div style="border-left: 3px solid ${branding.accentColor}; padding: 8px 0 8px 14px; color: #333333; white-space: pre-wrap; word-wrap: break-word;">${escapeHtml(quote)}</div></td></tr>`
@@ -187,6 +198,7 @@ const renderHtml = ({ branding, lead, quote, cardUrl, footer }) => {
 <tr><td align="center" style="padding: 24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; background-color: #ffffff; border-radius: 6px; border-top: 4px solid ${branding.accentColor}; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.5; color: #172b4d;">
 <tr><td style="padding: 24px 32px 16px;">${header}</td></tr>
+${projectHtml}
 <tr><td style="padding: 0 32px 16px;">${renderPieces(lead, 'html')}</td></tr>
 ${quoteHtml}
 <tr><td style="padding: 4px 32px 28px;"><a href="${escapeHtml(cardUrl)}" style="display: inline-block; background-color: ${branding.accentColor}; color: #ffffff; text-decoration: none; font-weight: 600; padding: 10px 22px; border-radius: 6px;">Open the card</a></td></tr>
@@ -200,8 +212,9 @@ ${quoteHtml}
 </html>`;
 };
 
-const renderText = ({ lead, quote, cardUrl, footer }) => {
-  const lines = [renderPieces(lead, 'text'), ''];
+const renderText = ({ projectText, lead, quote, cardUrl, footer }) => {
+  const lines = projectText ? [projectText] : [];
+  lines.push(renderPieces(lead, 'text'), '');
   if (quote) {
     quote.split('\n').forEach((line) => lines.push(line ? `> ${line}` : '>'));
     lines.push('');
@@ -222,6 +235,7 @@ const buildNotificationEmail = ({
   data,
   card,
   board,
+  project,
   actorUser,
   isCardSubscriber = false,
   fromListName = '',
@@ -249,6 +263,7 @@ const buildNotificationEmail = ({
     return null;
   }
 
+  const projectText = projectLine(project);
   const footer = buildFooter(reasonFor(type, isCardSubscriber), brand.name, board);
 
   let host = 'planka';
@@ -262,12 +277,13 @@ const buildNotificationEmail = ({
     subject: brand.subjectPrefix ? `${brand.subjectPrefix} ${parts.subject}` : parts.subject,
     html: renderHtml({
       branding: brand,
+      projectText,
       lead: parts.lead,
       quote: parts.quote,
       cardUrl,
       footer,
     }),
-    text: renderText({ lead: parts.lead, quote: parts.quote, cardUrl, footer }),
+    text: renderText({ projectText, lead: parts.lead, quote: parts.quote, cardUrl, footer }),
     references: `<card-${card.id}@${host}>`,
   };
 };

@@ -263,7 +263,8 @@ All new files carry a header saying that they are a local modification.
 - Notification emails are branded for the deployment and say why they were
   sent (`server/utils/notification-email.js`, called through
   `server/api/helpers/notifications/build-email.js` from both notification
-  helpers). Each email names the card in its subject, quotes the comment,
+  helpers). Each email names the project on a line above the opening
+  sentence, names the card in its subject, quotes the comment,
   links to the card with a button, carries a plain-text part, and threads
   with the other emails about the same card. The footer tells the reader
   whether they were sent it as a card subscriber, a board subscriber, a
