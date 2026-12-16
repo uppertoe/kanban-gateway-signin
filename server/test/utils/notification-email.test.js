@@ -22,6 +22,40 @@ const base = {
 const build = (overrides) => buildNotificationEmail({ ...base, ...overrides });
 
 describe('notification email', () => {
+  describe('the project line', () => {
+    it('names the project above the opening sentence', () => {
+      const email = build({
+        type: Types.MENTION_IN_COMMENT,
+        data: { text: 'Hi' },
+        project: { id: '303', name: 'TXA Audit' },
+      });
+
+      expect(email.text).to.match(/^Project: TXA Audit\nJane Smith mentioned you/);
+      expect(email.html).to.contain('>Project: TXA Audit</td>');
+      expect(email.html.indexOf('Project: TXA Audit')).to.be.below(
+        email.html.indexOf('Jane Smith mentioned you'),
+      );
+    });
+
+    it('escapes the project name in the HTML part', () => {
+      const email = build({
+        type: Types.ADD_MEMBER_TO_CARD,
+        data: {},
+        project: { id: '303', name: '<b>R&D</b>' },
+      });
+
+      expect(email.html).to.contain('Project: &lt;b&gt;R&amp;D&lt;/b&gt;');
+      expect(email.html).not.to.contain('<b>R&D</b>');
+    });
+
+    it('leaves the line out when no project name is given', () => {
+      const email = build({ type: Types.ADD_MEMBER_TO_CARD, data: {} });
+
+      expect(email.text).to.match(/^Jane Smith added you/);
+      expect(email.html).not.to.contain('Project:');
+    });
+  });
+
   describe('subjects and opening lines', () => {
     it('names the card for a comment and quotes the comment', () => {
       const email = build({

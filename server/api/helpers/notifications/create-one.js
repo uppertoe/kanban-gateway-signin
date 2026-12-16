@@ -139,6 +139,7 @@ const buildAndSendNotifications = async (services, board, card, notification, ac
 // Branded emails (local modification): helpers/notifications/build-email.js.
 const buildAndSendEmail = async (
   transporter,
+  project,
   board,
   card,
   notification,
@@ -147,6 +148,7 @@ const buildAndSendEmail = async (
   t,
 ) => {
   const email = await sails.helpers.notifications.buildEmail.with({
+    project,
     board,
     card,
     notification,
@@ -264,6 +266,7 @@ module.exports = {
         if (transporter) {
           buildAndSendEmail(
             transporter,
+            inputs.project,
             inputs.board,
             values.card,
             notification,

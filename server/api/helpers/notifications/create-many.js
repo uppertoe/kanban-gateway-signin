@@ -284,6 +284,7 @@ module.exports = {
 
               // eslint-disable-next-line no-await-in-loop
               const email = await sails.helpers.notifications.buildEmail.with({
+                project: inputs.project,
                 board: inputs.board,
                 card: values.card,
                 notification,
