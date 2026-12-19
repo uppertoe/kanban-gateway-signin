@@ -13,7 +13,7 @@ RUN  npm install \
   && npm prune --production
 
 # Stage 2: Client build
-FROM node:24@sha256:8fa96264f302f58bbb13aa7339c541547b56975766ce956c875da149452a3e40 AS client
+FROM node:24@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f AS client
 
 WORKDIR /app
 
